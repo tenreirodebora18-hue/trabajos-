@@ -1,0 +1,93 @@
+```text
+```html
+<!DOCTYPE html>
+<html>
+<head>
+<title>Mapa de posicionamiento: Coworkings en Ciudad Real</title>
+<style>
+body {
+  font-family: sans-serif;
+  margin: 20px;
+}
+.axis path,
+.axis line {
+  fill: none;
+  stroke: #000;
+  shape-rendering: crispEdges;
+}
+.dot {
+  stroke: #000;
+}
+</style>
+<script src="https://d3js.org/d3.v7.min.js"></script>
+</head>
+<body>
+<div id="scatter-plot"></div>
+<script>
+  const data = [
+    { ambiente: 1, precio: 3, nombre: "Business Point Coworking", color: "steelblue" },
+    { ambiente: 2, precio: 2, nombre: "TEZ Coworking", color: "steelblue" },
+    { ambiente: 1, precio: 4, nombre: "Centro Empresarial Avanzado", color: "steelblue" },
+    { ambiente: 2, precio: 2, nombre: "Ink&Coffee", color: "orange" }
+  ];
+
+  const margin = { top: 20, right: 20, bottom: 30, left: 40 };
+  const width = 600 - margin.left - margin.right;
+  const height = 400 - margin.top - margin.bottom;
+
+  const svg = d3.select("#scatter-plot")
+    .append("svg")
+    .attr("width", width + margin.left + margin.right)
+    .attr("height", height + margin.top + margin.bottom)
+    .append("g")
+    .attr("transform", `translate(${margin.left},${margin.top})`);
+
+  const xScale = d3.scaleLinear()
+    .domain([0, 3]) // Ajustado para el rango de ambiente (0 a 3)
+    .range([0, width]);
+
+  const yScale = d3.scaleLinear()
+    .domain([0, 5]) // Ajustado para el rango de precio (0 a 5)
+    .range([height, 0]);
+
+  svg.append("g")
+    .attr("class", "axis")
+    .attr("transform", `translate(0,${height})`)
+    .call(d3.axisBottom(xScale).ticks(3).tickFormat(d => {
+        if (d === 1) return "Tradicional";
+        if (d === 2) return "Moderno/Estético";
+        return "";
+    }));
+
+  svg.append("g")
+    .attr("class", "axis")
+    .call(d3.axisLeft(yScale).ticks(5).tickFormat(d => {
+        if (d === 1) return "Bajo";
+        if (d === 2) return "";
+        if (d === 3) return "Medio";
+        if (d === 4) return "";
+        if (d === 5) return "Alto";
+        return "";
+    }));
+
+  svg.selectAll(".dot")
+    .data(data)
+    .enter().append("circle")
+    .attr("class", "dot")
+    .attr("cx", d => xScale(d.ambiente))
+    .attr("cy", d => yScale(d.precio))
+    .attr("r", 5)
+    .style("fill", d => d.color);
+
+  svg.selectAll(".text")
+    .data(data)
+    .enter().append("text")
+    .attr("class", "text")
+    .attr("x", d => xScale(d.ambiente) + 8)
+    .attr("y", d => yScale(d.precio) + 3)
+    .text(d => d.nombre)
+    .style("font-size", "10px");
+</script>
+</body>
+</html>
+```
